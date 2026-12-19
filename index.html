@@ -389,12 +389,30 @@ function card(t){
  <p class="td-card__desc">${esc(t.desc)}</p></div>
  <div class="td-card__row"><div class="td-card__meta"><span>Пріорітетність:</span><b>${PR[t.priority]}</b></div><div class="td-card__meta"><span>Дедлайн:</span><b>${fmt(t.deadline)}</b></div><label class="td-check"><input type="checkbox" aria-label="Зроблено"${t.done?' checked':''}></label></div></div></article>`;
 }
+let monthsShown=12;
+const calFirst=()=>new Date(today.getFullYear(),today.getMonth(),1);
+function calEnd(m){return new Date(today.getFullYear(),today.getMonth()+m,1)}
+function monthDays(y,m){const n=new Date(y,m+1,0).getDate();return Array.from({length:n},(_,i)=>dayBox(new Date(y,m,i+1))).join('')}
 function renderDays(){
- $('month').textContent=MON[today.getMonth()]+' '+today.getFullYear();
- const first=new Date(today.getFullYear(),today.getMonth(),1),n=new Date(today.getFullYear(),today.getMonth()+1,0).getDate();
- $('days').innerHTML=Array.from({length:n},(_,i)=>dayBox(addDays(first,i))).join('');
+ // show from this month on: at least a year, and every month up to the latest deadline
+ const last=tasks.reduce((mx,t)=>t.deadline>mx?t.deadline:mx,'');
+ if(last){const d=fromIso(last),need=(d.getFullYear()-today.getFullYear())*12+d.getMonth()-today.getMonth()+1;if(need>monthsShown)monthsShown=need}
+ let html='';for(let i=0;i<monthsShown;i++){const d=calEnd(i);html+=monthDays(d.getFullYear(),d.getMonth())}
+ $('days').innerHTML=html;
+ updMonth();
  if(window.updDays)requestAnimationFrame(window.updDays);
 }
+function updMonth(){
+ const el=$('days'),x=el.getBoundingClientRect().left+parseFloat(getComputedStyle(el).paddingLeft)+4;
+ let box=null;for(const c of el.children){if(c.getBoundingClientRect().right>x){box=c;break}}
+ const d=box?fromIso(box.dataset.d):today;
+ const t=MON[d.getMonth()]+' '+d.getFullYear();
+ if($('month').textContent!==t)$('month').textContent=t;
+}
+$('days').addEventListener('scroll',()=>{
+ const el=$('days');updMonth();
+ if(el.scrollLeft+el.clientWidth>el.scrollWidth-400){const d=calEnd(monthsShown);monthsShown++;el.insertAdjacentHTML('beforeend',monthDays(d.getFullYear(),d.getMonth()))}
+},{passive:true});
 function render(){
  renderDays();
  const list=[...tasks].sort((a,b)=>a.deadline.localeCompare(b.deadline));
@@ -705,7 +723,7 @@ if(CFG&&CFG.url&&CFG.key){
 }
 
 route();if($('v-form').hidden)render();
-{const el=$('days'),t=el.children[today.getDate()-1];if(t)el.scrollLeft+=t.getBoundingClientRect().left-el.getBoundingClientRect().left-parseFloat(getComputedStyle(el).paddingLeft)}
+{const el=$('days'),t=el.children[today.getDate()-1];if(t)el.scrollLeft+=t.getBoundingClientRect().left-el.getBoundingClientRect().left-parseFloat(getComputedStyle(el).paddingLeft);updMonth()}
 }
 </script>
 <script>if('serviceWorker' in navigator&&location.protocol==='https:')addEventListener('load',()=>navigator.serviceWorker.register('sw.js'));</script>
