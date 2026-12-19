@@ -290,6 +290,7 @@ body.form .toast-host{bottom:calc(88px + env(safe-area-inset-bottom))}
 .sheet{position:relative;z-index:1;min-height:100vh;min-height:100dvh}
 .grab{position:sticky;top:env(safe-area-inset-top);z-index:3;background:var(--green-250);border-radius:var(--radius-24) var(--radius-24) 0 0}
 .td-card{scroll-margin:96px 0 24px}
+@media (min-width:1280px){.top{position:static}.sheet{min-height:0}.grab{display:none}.sheet>.wrap{padding-top:40px}.td-card{scroll-margin:24px}}
 .td-card.is-blink{z-index:4}
 [hidden]{display:none!important}
 .l-hint{margin:0 0 16px;font:500 14px/20px var(--font-sans);color:var(--green-500)}
